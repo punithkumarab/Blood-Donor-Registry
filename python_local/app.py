@@ -44,13 +44,35 @@ from security import (
 )
 
 
+def _resolve_secret_key() -> str:
+    configured = os.environ.get("APP_SECRET_KEY")
+    if configured:
+        return configured
+    if os.environ.get("VERCEL"):
+        # Keep signed session/CSRF cookies consistent across serverless cold starts
+        seed = "|".join([
+            os.environ.get("VERCEL_DEPLOYMENT_ID", "vercel-demo"),
+            os.environ.get("VERCEL_PROJECT_ID", ""),
+            os.environ.get("VERCEL_GIT_COMMIT_SHA", ""),
+        ])
+        return hashlib.sha256(seed.encode("utf-8")).hexdigest()
+    return secrets.token_hex(32)
+
+
+def _resolve_cookie_secure() -> bool:
+    configured = os.environ.get("COOKIE_SECURE")
+    if configured is not None:
+        return configured == "1"
+    return bool(os.environ.get("VERCEL"))
+
+
 def create_app() -> Flask:
     app = Flask(__name__)
-    app.secret_key = os.environ.get("APP_SECRET_KEY") or secrets.token_hex(32)
+    app.secret_key = _resolve_secret_key()
     app.config.update(
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
+        SESSION_COOKIE_SECURE=_resolve_cookie_secure(),
         PERMANENT_SESSION_LIFETIME=timedelta(seconds=SESSION_IDLE_SECONDS),
         RATELIMIT_LOGIN_MAX=int(os.environ.get("RATELIMIT_LOGIN_MAX", "10")),
         RATELIMIT_REGISTER_MAX=int(os.environ.get("RATELIMIT_REGISTER_MAX", "6")),

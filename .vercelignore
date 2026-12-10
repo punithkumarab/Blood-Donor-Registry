@@ -1,0 +1,17 @@
+# Keep Vercel deployment focused on the Python Flask serverless entrypoint
+public/
+src/
+database/
+Dockerfile
+docker-compose.yml
+.env.example
+.github/
+python_local/tests/
+python_local/pytest.ini
+python_local/*.db
+python_local/*.db-wal
+python_local/*.db-shm
+python_local/.pytest_cache/
+python_local/__pycache__/
+**/__pycache__/
+*.pyc

@@ -32,7 +32,13 @@ def urgency_expiry_str(urgency: str) -> str:
 
 
 def get_db_path() -> str:
-    return os.environ.get("BLOOD_REGISTRY_DB", DEFAULT_DB_PATH)
+    configured = os.environ.get("BLOOD_REGISTRY_DB")
+    if configured:
+        return configured
+    if os.environ.get("VERCEL"):
+        # Vercel serverless bundles are read-only outside /tmp
+        return "/tmp/blood_registry.db"
+    return DEFAULT_DB_PATH
 
 
 def get_conn() -> sqlite3.Connection:
