@@ -1,6 +1,10 @@
 # Blood Donor Registry
 
-PHP 8.3 + MySQL 8.0 + HTML/CSS/JS implementation of the Blood Donor Registry logic specification.
+PHP 8.3 + MySQL 8.0 + HTML/CSS/JS implementation of the Blood Donor Registry logic specification (plus a Python Flask + SQLite mirror in `python_local/`).
+
+## Live Demo
+
+- **Vercel Deployment:** https://blood-donor-registry-m813.vercel.app
 
 ## Quick Start (Docker)
 
