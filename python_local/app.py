@@ -66,8 +66,15 @@ def _resolve_cookie_secure() -> bool:
     return bool(os.environ.get("VERCEL"))
 
 
+_APP_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
 def create_app() -> Flask:
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        template_folder=os.path.join(_APP_DIR, "templates"),
+        static_folder=os.path.join(_APP_DIR, "static"),
+    )
     app.secret_key = _resolve_secret_key()
     app.config.update(
         SESSION_COOKIE_HTTPONLY=True,
@@ -117,6 +124,10 @@ def create_app() -> Flask:
             "badge_class": status_badge_class,
             "fmt_dt": format_dt,
         }
+
+    @app.route("/index.php")
+    def index_php_redirect():
+        return redirect(url_for("index"))
 
     @app.route("/")
     def index():
